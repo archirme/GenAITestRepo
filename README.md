@@ -19,4 +19,4 @@ date formatting should be done via dat-fns. dates should be formatted like the
 following:
 1st Sept 2026
 2nd Aug 2026
-3rd Jan 2026Test GenAI
+3rd Jan 2026
