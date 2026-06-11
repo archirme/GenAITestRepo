@@ -6,12 +6,14 @@ import copy
 @pytest.fixture
 def flask_app():
     app.config['TESTING'] = True
-    return app
+    yield app
+    app.config['TESTING'] = False
 
 
 @pytest.fixture
 def client(flask_app):
-    return flask_app.test_client()
+    with flask_app.test_client() as test_client:
+        yield test_client
 
 
 @pytest.fixture

@@ -1,13 +1,5 @@
 import pytest
-from app.main import app, MOCK_DATA
-from datetime import datetime
-
-
-@pytest.fixture
-def client():
-    app.config['TESTING'] = True
-    with app.test_client() as client:
-        yield client
+from app.main import MOCK_DATA
 
 
 class TestDashboardRoutes:
@@ -81,7 +73,7 @@ class TestAPIEndpoints:
         json_data = response.get_json()
         assert json_data['date'] == '2026-06-12'
 
-    def test_add_event_success(self, client):
+    def test_add_event_success(self, client, backup_mock_data):
         new_event = {
             'date': '2026-06-15',
             'type': 'sessions',
@@ -99,7 +91,7 @@ class TestAPIEndpoints:
         assert json_data['success'] is True
         assert 'Event added' in json_data['message']
 
-    def test_add_event_new_date(self, client):
+    def test_add_event_new_date(self, client, backup_mock_data):
         new_event = {
             'date': '2026-06-20',
             'type': 'tasks',
@@ -118,7 +110,7 @@ class TestAPIEndpoints:
         assert len(json_data['events']['tasks']) == 1
         assert json_data['events']['tasks'][0]['title'] == 'New Task'
 
-    def test_add_event_creates_date_if_missing(self, client):
+    def test_add_event_creates_date_if_missing(self, client, backup_mock_data):
         test_date = '2026-07-01'
         assert test_date not in MOCK_DATA
 

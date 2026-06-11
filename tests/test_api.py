@@ -1,21 +1,5 @@
 import pytest
-from app.main import app, MOCK_DATA
-import copy
-
-
-@pytest.fixture
-def client():
-    app.config['TESTING'] = True
-    with app.test_client() as client:
-        yield client
-
-
-@pytest.fixture
-def backup_mock_data():
-    original = copy.deepcopy(MOCK_DATA)
-    yield
-    MOCK_DATA.clear()
-    MOCK_DATA.update(original)
+from app.main import MOCK_DATA
 
 
 class TestEventRetrieval:
