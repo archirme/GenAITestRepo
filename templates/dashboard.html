@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/shadcn-ui@latest/dist/style.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.30.0/index.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <div id="app" class="min-h-screen py-8 px-4">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-2">Event Dashboard</h1>
+                <p class="text-gray-600">Manage your schedule, tasks, and reminders</p>
+            </div>
+
+            <!-- Main Container -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Date Picker Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-lg shadow p-6 sticky top-8">
+                        <h2 class="text-lg font-semibold mb-4 text-gray-900">Select Date</h2>
+
+                        <div class="space-y-4">
+                            <input
+                                type="date"
+                                id="datepicker"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+
+                            <div id="selectedDate" class="p-3 bg-blue-50 rounded-lg">
+                                <p class="text-sm text-gray-600">Selected Date:</p>
+                                <p id="displayDate" class="text-lg font-semibold text-blue-600">Today</p>
+                            </div>
+
+                            <button
+                                id="todayBtn"
+                                class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                            >
+                                Today
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="lg:col-span-3">
+                    <!-- Sessions -->
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Sessions</h2>
+                        <div id="sessionsList" class="space-y-3">
+                            <p class="text-gray-500">Loading sessions...</p>
+                        </div>
+                    </div>
+
+                    <!-- Tasks -->
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Tasks</h2>
+                        <div id="tasksList" class="space-y-3">
+                            <p class="text-gray-500">Loading tasks...</p>
+                        </div>
+                    </div>
+
+                    <!-- Reminders -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4">Reminders</h2>
+                        <div id="remindersList" class="space-y-3">
+                            <p class="text-gray-500">Loading reminders...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const datepicker = document.getElementById('datepicker');
+        const displayDate = document.getElementById('displayDate');
+        const sessionsList = document.getElementById('sessionsList');
+        const tasksList = document.getElementById('tasksList');
+        const remindersList = document.getElementById('remindersList');
+        const todayBtn = document.getElementById('todayBtn');
+
+        // Set datepicker to today by default
+        const today = new Date();
+        const todayString = today.toISOString().split('T')[0];
+        datepicker.value = todayString;
+
+        // Format date using date-fns
+        function formatDateWithOrdinal(date) {
+            const day = date.getDate();
+            const month = date.toLocaleString('default', { month: 'short' });
+            const year = date.getFullYear();
+
+            let suffix = 'th';
+            if (day % 10 === 1 && day !== 11) suffix = 'st';
+            else if (day % 10 === 2 && day !== 12) suffix = 'nd';
+            else if (day % 10 === 3 && day !== 13) suffix = 'rd';
+
+            return `${day}${suffix} ${month} ${year}`;
+        }
+
+        // Fetch and display events
+        async function loadEvents(dateString) {
+            try {
+                const response = await fetch(`/api/events?date=${dateString}`);
+                const data = await response.json();
+
+                const date = new Date(dateString);
+                displayDate.textContent = formatDateWithOrdinal(date);
+
+                // Display sessions
+                if (data.events.sessions && data.events.sessions.length > 0) {
+                    sessionsList.innerHTML = data.events.sessions.map(session => `
+                        <div class="border-l-4 border-blue-500 pl-4 py-2">
+                            <h3 class="font-semibold text-gray-900">${session.title}</h3>
+                            <p class="text-sm text-gray-600">${session.time} • ${session.duration}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    sessionsList.innerHTML = '<p class="text-gray-500">No sessions scheduled</p>';
+                }
+
+                // Display tasks
+                if (data.events.tasks && data.events.tasks.length > 0) {
+                    tasksList.innerHTML = data.events.tasks.map(task => `
+                        <div class="border-l-4 border-green-500 pl-4 py-2">
+                            <h3 class="font-semibold text-gray-900">${task.title}</h3>
+                            <p class="text-sm text-gray-600">Status: ${task.status}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    tasksList.innerHTML = '<p class="text-gray-500">No tasks scheduled</p>';
+                }
+
+                // Display reminders
+                if (data.events.reminders && data.events.reminders.length > 0) {
+                    remindersList.innerHTML = data.events.reminders.map(reminder => `
+                        <div class="border-l-4 border-orange-500 pl-4 py-2">
+                            <h3 class="font-semibold text-gray-900">${reminder.title}</h3>
+                            <p class="text-sm text-gray-600">${reminder.time}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    remindersList.innerHTML = '<p class="text-gray-500">No reminders scheduled</p>';
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+                sessionsList.innerHTML = '<p class="text-red-500">Error loading events</p>';
+            }
+        }
+
+        // Event listeners
+        datepicker.addEventListener('change', (e) => {
+            loadEvents(e.target.value);
+        });
+
+        todayBtn.addEventListener('click', () => {
+            datepicker.value = todayString;
+            loadEvents(todayString);
+        });
+
+        // Load events for today on page load
+        loadEvents(todayString);
+    </script>
+</body>
+</html>

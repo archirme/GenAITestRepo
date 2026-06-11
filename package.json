@@ -1,0 +1,25 @@
+{
+  "name": "event-dashboard",
+  "version": "1.0.0",
+  "description": "Event dashboard with calendar, tasks, and reminders",
+  "main": "index.js",
+  "scripts": {
+    "start": "python app/main.py",
+    "dev": "python -m flask --app app.main run --debug"
+  },
+  "dependencies": {
+    "date-fns": "^2.30.0",
+    "shadcn-ui": "^0.8.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.3.0"
+  },
+  "keywords": [
+    "calendar",
+    "dashboard",
+    "tasks",
+    "reminders"
+  ],
+  "author": "",
+  "license": "MIT"
+}
